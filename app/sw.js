@@ -1,4 +1,4 @@
-const V = 'paguu-pilot-v2';
+const V = 'paguu-pilot-v3';
 const FILES = [
   './',
   'index.html',

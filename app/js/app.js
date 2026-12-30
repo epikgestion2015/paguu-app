@@ -54,7 +54,7 @@
   function statusChip(st) {
     const map = { emitida: ['Emitida', 'emitida'], cobrada: ['Cobrada', 'cobrada'], anulada: ['Anulada', 'anulada'], pendiente: ['Pendiente', 'pend'], pagada: ['Pagada', 'cobrada'] };
     const m = map[st] || [st || '—', 'mut'];
-    return '<span class="chip ' + m[1] + '">' + m[0] + '</span>';
+    return '<span class="chip ' + esc(m[1]) + '">' + esc(m[0]) + '</span>';
   }
   const statusLabel = st => ({ emitida: 'Emitida', cobrada: 'Cobrada', anulada: 'Anulada', pendiente: 'Pendiente', pagada: 'Pagada' }[st] || st);
   function opts(list, sel) {
@@ -118,7 +118,7 @@
     else if (inv.source === 'albaranes') name += ' · relación';
     else if (inv.source === 'demo') name += '';
     const pend = inv.status === 'emitida' ? '<span class="pend">Pendiente ' + money(t.total) + '</span>' : (inv.status === 'cobrada' ? '<span class="pend">Cobrado</span>' : '');
-    return '<a class="irow" href="#/factura/' + inv.id + '"><b>' + esc(inv.num) + '</b><span class="mut">' + PL.fd(inv.date) + '</span><span class="who">' + esc(name) + '</span><span class="right">' + statusChip(inv.status) + '<b class="amt">' + money(t.total) + '</b>' + pend + '</span></a>';
+    return '<a class="irow" href="#/factura/' + encodeURIComponent(String(inv.id || '')) + '"><b>' + esc(inv.num) + '</b><span class="mut">' + PL.fd(inv.date) + '</span><span class="who">' + esc(name) + '</span><span class="right">' + statusChip(inv.status) + '<b class="amt">' + money(t.total) + '</b>' + pend + '</span></a>';
   }
 
   function shareText(doc, who) {
@@ -129,7 +129,8 @@
       + ' Piloto PAGUU: documento local, no es un envío a la AEAT.';
   }
   function mailHref(email, subject, body) {
-    return 'mailto:' + (email || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const safeMail = String(email || '').split(/[;,]/).map(e => e.trim()).filter(Boolean).map(e => encodeURIComponent(e).replace(/%40/gi, '@').replace(/%2B/gi, '+')).join(',');
+    return 'mailto:' + safeMail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
   function waHref(phone, body) {
     let d = String(phone || '').replace(/\D/g, '');
